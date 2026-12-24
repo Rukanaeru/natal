@@ -145,11 +145,11 @@ h1 span{display:block}
 <style>
 .msg{padding:clamp(56px,11vh,120px) var(--gutter) 0;font-size:clamp(1.55rem,1.1rem + 1.7vw,2.4rem);line-height:1.32}
 .msg p{margin:0;max-width:30em;text-wrap:pretty}
-.msg .sign{margin-top:.5em;font:600 1.9em/1 "Grenze Gotisch",Georgia,serif;color:var(--yellow)}
+.msg .sign{font-size:.6em;white-space:nowrap}
 </style>
 <section class="msg">
-  <p id="msg">Malam ini lilin dinyalakan satu per satu, masing-masing dari lilin di sebelahnya. Semoga rumahmu hangat, orang-orang yang kamu sayangi tiba dengan selamat, dan besok pagi ada alasan untuk bangun lebih awal.</p>
-  <p class="sign">Ruben</p>
+  <p><span id="msg">Malam ini lilin dinyalakan satu per satu, masing-masing dari lilin di sebelahnya. Semoga rumahmu hangat, orang-orang yang kamu sayangi tiba dengan selamat, dan besok pagi ada alasan untuk bangun lebih awal.</span> <span class="sign">- @ru.chrisavril</span></p>
+  
 </section>
 
 <style>
@@ -157,7 +157,7 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
 </style>
 <footer class="row">
   <p id="when">Tengah malam nanti halaman ini berganti menjadi ucapan Natal.</p>
-  <button type="button" id="peek">Lihat halaman 25 Desember</button>
+  <button type="button" id="peek" hidden>Lihat halaman 25 Desember</button>
 </footer>
 
 <script>
@@ -291,7 +291,7 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
     else if(shown==="day")w=L.early;
     else{var m=Math.ceil((CHRISTMAS-Date.now())/6e4);w=L.soon(Math.floor(m/60),m%60)}
     if($("when").textContent!==w)$("when").textContent=w;
-    $("when").hidden=real==="day"&&shown==="night";
+    $("when").hidden=real==="day"&&shown==="night";$("peek").hidden=real==="night";
   }
   function draw(){
     shown=forced||auto();
