@@ -38,6 +38,7 @@
         ["Aku bersyukur kamu ada.","Itu saja isi kado ini."]
       ],
       baru:{
+        suara:"Nyalakan suara jam",
         tree:"Ketuk menara jamnya untuk menulis ucapan Tahun Baru.",sent:"Ucapanmu sudah ikut bergulir, dan satu lampion baru tergantung di dekat menara.",none:"Belum ada ucapan. Ketuk menara jamnya dan jadilah yang pertama.",treeLabel:"Tulis ucapan Tahun Baru",
         gifts:"Kadonya sudah diisi ulang untuk 2027. Ketuk satu untuk membukanya.",
         title:"Ucapan Tahun Baru untuk semua",
@@ -67,6 +68,7 @@
         ["I'm grateful that you are here.","That is all this gift holds."]
       ],
       baru:{
+        suara:"Turn on the clock sound",
         tree:"Tap the clock tower to write a New Year greeting.",sent:"Your greeting has joined the row, and a new lantern is hanging by the tower.",none:"No greetings yet. Tap the clock tower and write the first one.",treeLabel:"Write a New Year greeting",
         gifts:"The gifts have been refilled for 2027. Tap one to open it.",
         title:"A New Year greeting for everyone",
@@ -130,6 +132,7 @@
   '.gift.open .box{box-shadow:inset 0 7px 0 rgba(10,29,24,.55)}'+
   '.say{max-width:560px;width:100%;margin:0 auto;min-height:9.5em}'+
   '.say p{margin:0 0 .5em}'+
+  '#bSuara{min-height:44px;text-decoration:underline 2px;text-underline-offset:6px;text-decoration-color:var(--yellow)}#bSuara:hover{color:var(--yellow)}'+
   '#kado:not(:empty){display:flex;align-items:flex-end;gap:14px;margin-bottom:28px;scroll-margin:24px}'+
   '#kado img{flex:none;width:clamp(116px,36%,190px);height:auto;filter:drop-shadow(0 3px 0 rgba(10,29,24,.35));transform-origin:50% 100%;animation:stiker .55s cubic-bezier(.3,1.6,.5,1) both}'+
   '.chat{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;padding-bottom:20px}'+
@@ -239,7 +242,7 @@
   sec.innerHTML='<div class="scene">'+
     (DB?'<button type="button" class="tree" id="treeBtn" aria-expanded="false" aria-controls="tulis">'+art+menara+'</button>':'<div class="tree">'+art+menara+'</div>')+
     '<div class="gifts">'+G.map(function(g){return '<button type="button" class="gift" style="--w:'+g[0]+";--h:"+g[1]+";--c:"+g[2]+";--r:"+g[3]+'"><span class="lid">'+BOW+'</span><span class="box"></span></button>'}).join("")+'</div></div>'+
-    '<div class="say"><div id="kado" aria-live="polite"></div><p id="ajak"></p><p id="lima"></p></div>';
+    '<div class="say"><div id="kado" aria-live="polite"></div><p id="pSuara" hidden><button type="button" id="bSuara"></button></p><p id="ajak"></p><p id="lima"></p></div>';
   document.querySelector(".msg").after(sec);
 
   var $=function(i){return document.getElementById(i)},gifts=[].slice.call(sec.querySelectorAll(".gift")),shown=-1,isiKado="";
@@ -258,6 +261,7 @@
   function words(){
     var t=L();
     $("ajak").textContent=DB?t.tree:"";$("ajak").hidden=!DB;
+    $("bSuara").textContent=t.suara||"";$("pSuara").hidden=!t.suara||NATAL.suara();
     $("lima").textContent=t.gifts;$("lima").hidden=gifts.every(function(g){return g.classList.contains("open")});
     tampilKado(t);
     gifts.forEach(function(g,i){g.setAttribute("aria-label",t.gift+" "+(i+1)+", "+(g.classList.contains("open")?t.open:t.shut))});
@@ -366,6 +370,7 @@
   /* Sudutnya dihitung terus naik sejak halaman dibuka, supaya jarum tidak berputar mundur saat lewat tengah malam */
   var awal=Math.floor((NATAL.kini()+252e5)/864e5)*86400,sudut={jJam:0,jMenit:0,jDetik:0};
   function putar(i,a){sudut[i]=a;$(i).style.transform="rotate("+a+"deg)"}
+  var JEDA=740; /* jarak antardentang, sama dengan lama satu ayunan lonceng */
   var pesta=false,tuntas=false,dilihat=false,tampak=false,tahan=false;
   function tahunBaru(){return /^(eve|new)$/.test(document.body.dataset.scene)}
   function dua(n){return (n<10?"0":"")+n}
@@ -379,10 +384,19 @@
     if(!pesta)$("papanTahun").textContent=tuntas?"2027":document.body.dataset.scene==="eve"&&sisa>0&&sisa<=10?sisa:"2026";
   }
   function detak(){
-    if(tahunBaru()){NATAL.periksa();jarum()}
+    if(tahunBaru()){
+      NATAL.periksa();jarum();
+      /* Satu menit terakhir jamnya terdengar berdetik, dan mengeras pada sepuluh detik terakhir */
+      var sisa=Math.round((NATAL.tahun-NATAL.kini())/1000);
+      if(document.body.dataset.scene==="eve"&&sisa>0&&sisa<=60)NATAL.detik(sisa%2===0,sisa<=10);
+    }
     setTimeout(detak,1005-(NATAL.kini()%1000));
   }
-  function ayun(){if(!diam)mn.querySelector(".genta").animate([0,24,-20,13,-7,0].map(function(a){return{transform:"rotate("+a+"deg)"}}),{duration:900,easing:"ease-in-out"})}
+  function ayun(arah){
+    if(diam)return;
+    if(arah)mn.querySelector(".genta").animate([0,27*arah,0,-9*arah,0].map(function(a){return{transform:"rotate("+a+"deg)"}}),{duration:JEDA*.96,easing:"ease-in-out"});
+    else mn.querySelector(".genta").animate([0,24,-20,13,-7,0].map(function(a){return{transform:"rotate("+a+"deg)"}}),{duration:900,easing:"ease-in-out"});
+  }
   function emas(){mn.classList.add("emas");angka.concat(jend).forEach(function(e){e.classList.add("nyala")});tuntas=true;$("papanTahun").textContent="2027"}
   function konfeti(){
     var k=$("konfeti"),w=["var(--yellow)","var(--api-2)","var(--api-3)","var(--paper)"],h="";
@@ -404,8 +418,8 @@
     $("papanTahun").textContent="2026";
     ["jJam","jMenit","jDetik"].forEach(function(i){putar(i,Math.ceil(sudut[i]/360-.01)*360)});
     for(var n=0;n<12;n++)(function(n){setTimeout(function(){
-      NATAL.bunyi("jam",true);ayun();angka[n].classList.add("nyala");if(n%2)jend[(n-1)/2].classList.add("nyala");
-    },n*520)})(n);
+      NATAL.bunyi("jam",true);ayun(n%2?-1:1);angka[n].classList.add("nyala");if(n%2)jend[(n-1)/2].classList.add("nyala");
+    },n*JEDA)})(n);
     setTimeout(function(){
       var b=mn.querySelector(".papan");
       b.animate([{transform:"scaleY(1)"},{transform:"scaleY(0)"}],{duration:200,easing:"ease-in"}).onfinish=function(){
@@ -413,10 +427,12 @@
       };
       konfeti();NATAL.bunyi("terompet",true);
       [].forEach.call(mn.querySelectorAll(".trom"),function(e){e.animate([0,1,0,1,0,1,.7,0].map(function(a){return{transform:"scale("+(1+a*.1)+","+(1+a*.16)+")"}}),{duration:1050,delay:120})});
-    },12*520+150);
-    setTimeout(function(){pesta=tahan=false;jarum();setTimeout(function(){mn.classList.remove("putar")},950)},12*520+3600);
+    },12*JEDA+150);
+    setTimeout(function(){pesta=tahan=false;jarum();setTimeout(function(){mn.classList.remove("putar")},950)},12*JEDA+3600);
   }
   document.addEventListener("tahunbaru",rayakan);
+  document.addEventListener("suara",words);
+  $("bSuara").onclick=function(){NATAL.bunyi("jam");ayun()};
   if("IntersectionObserver" in window)new IntersectionObserver(function(e){
     tampak=e[e.length-1].isIntersecting;
     if(tampak&&!dilihat&&document.body.dataset.scene==="new")rayakan();

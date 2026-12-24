@@ -284,9 +284,9 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
   };
   S["new"]=S.eve;
   var CHRISTMAS=new Date(2026,11,25).getTime(),EVE=Date.UTC(2026,11,30,17),NEWYEAR=Date.UTC(2026,11,31,17); /* Tahun Baru dihitung menurut WIB */
-  /* Untuk melihat lebih awal: tambahkan ?lihat=eve, ?lihat=new, atau ?lihat=detik (sepuluh detik sebelum pergantian tahun) */
+  /* Untuk melihat lebih awal: tambahkan ?lihat=eve, ?lihat=new, atau ?lihat=detik (dua puluh detik sebelum pergantian tahun) */
   var lihat=(/[?&]lihat=(night|day|eve|new)\b/.exec(location.search)||[])[1];
-  var selisih=/[?&]lihat=detik\b/.test(location.search)?NEWYEAR-12000-Date.now():0;
+  var selisih=/[?&]lihat=detik\b/.test(location.search)?NEWYEAR-21000-Date.now():0;
   function kini(){return Date.now()+selisih}
   var lang="id",forced=null,shown="night",timers=[],playing=false;
   try{if(localStorage.getItem("natal-lang")==="en")lang="en"}catch(e){}
@@ -310,7 +310,7 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
   }
   var PART={night:[[1,.5,1.9],[2,.16,1.1],[3,.05,.6]],day:[[.5,.16,2.6],[1,.34,2.2],[1.2,.09,1.2],[2,.2,1.3],[2.76,.08,.7],[4.1,.05,.4]],eve:[[1,.46,1.7],[2,.2,1.1],[4,.07,.5]]};
   PART["new"]=PART.eve;
-  PART.jam=[[.5,.34,3.6],[1,.42,3],[1.19,.1,2],[1.5,.12,2],[2,.2,1.5],[2.74,.07,.9]];
+  PART.jam=[[.5,.27,3.6],[1,.48,3.2],[2,.37,2.5],[2.4,.24,1.8],[3,.2,1.4],[4.1,.12,.9]];
   var senyap=false;
   function tone(kind,midi){
     if(senyap&&!(ac&&ac.state==="running"))return;
@@ -343,7 +343,24 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
       o.connect(q);q.connect(g);g.connect(out);g.connect(out.wet);o.start(t);o.stop(t+l+.02);
     });
   }
-  window.NATAL={kini:kini,tahun:NEWYEAR,periksa:function(){clock()},bunyi:function(apa,sendiri){
+  /* Detik jam: tik dan tok bergantian */
+  function detik(genap,keras){
+    if(!audio())return;
+    var t=ac.currentTime+.004,o=ac.createOscillator(),g=ac.createGain(),b=ac.createBufferSource(),q=ac.createBiquadFilter(),v=ac.createGain(),k=keras?.75:.32;
+    o.type="triangle";o.frequency.setValueAtTime(genap?1500:1130,t);o.frequency.exponentialRampToValueAtTime(genap?900:680,t+.05);
+    g.gain.setValueAtTime(k,t);g.gain.exponentialRampToValueAtTime(.0001,t+.085);
+    b.buffer=out.wet.buffer;q.type="bandpass";q.frequency.value=genap?3400:2500;q.Q.value=1.2;
+    v.gain.setValueAtTime(k*.9,t);v.gain.exponentialRampToValueAtTime(.0001,t+.035);
+    o.connect(g);g.connect(out);g.connect(out.wet);b.connect(q);q.connect(v);v.connect(out);
+    o.start(t);o.stop(t+.1);b.start(t);b.stop(t+.05);
+  }
+  /* Browser baru mengizinkan suara setelah ada ketukan. Di halaman Tahun Baru, ketukan pertama di mana pun sudah cukup */
+  ["click","touchend","keydown"].forEach(function(n){document.addEventListener(n,function(){
+    if(!(shown==="eve"||shown==="new")||(ac&&ac.state==="running"))return;
+    var baruAda=!ac;audio();
+    if(ac&&baruAda)ac.addEventListener("statechange",function(){document.dispatchEvent(new Event("suara"))});
+  },true)});
+  window.NATAL={suara:function(){return !!ac&&ac.state==="running"},detik:function(genap,keras){if(ac&&ac.state==="running")detik(genap,keras)},kini:kini,tahun:NEWYEAR,periksa:function(){clock()},bunyi:function(apa,sendiri){
     if(sendiri&&!(ac&&ac.state==="running"))return;
     if(apa==="terompet")terompet();else tone("jam",53);
   }};
@@ -397,8 +414,8 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
     if(want!==shown){
       var tepat=shown==="eve"&&want==="new";
       halt();draw();
-      /* Tepat tengah malam semua kembang api meluncur sendiri */
-      if(tepat){items("new").forEach(function(e){e.classList.remove("on")});play(true);document.dispatchEvent(new Event("tahunbaru"))}
+      /* Tepat tengah malam jam berdentang dua belas kali, lalu semua kembang api meluncur sendiri */
+      if(tepat){items("new").forEach(function(e){e.classList.remove("on")});timers.push(setTimeout(function(){play(true)},calm?0:9900));document.dispatchEvent(new Event("tahunbaru"))}
       return;
     }
     var L=T[lang],real=auto(),w,m;
