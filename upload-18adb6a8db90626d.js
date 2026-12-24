@@ -36,7 +36,18 @@
         ["Aku bersyukur kamu sabar denganku.","Semoga kesabaran itu kembali kepadamu."],
         ["Syukurlah kita sampai juga di ujung tahun.","Semoga tahun depan kita masih saling menyapa, ya."],
         ["Aku bersyukur kamu ada.","Itu saja isi kado ini."]
-      ]},
+      ],
+      baru:{
+        tree:"Ketuk pohonnya untuk menulis ucapan Tahun Baru.",treeLabel:"Tulis ucapan Tahun Baru",
+        gifts:"Kadonya sudah diisi ulang untuk 2027. Ketuk satu untuk membukanya.",
+        title:"Ucapan Tahun Baru untuk semua",
+        notes:[
+          ["Semoga 2027 ramah kepadamu!","Kalau sedang tidak ramah, kabari aku."],
+          ["Semoga obrolan kita berlanjut di 2027.","Yang receh juga tetap ditunggu."],
+          ["Rencana yang belum jadi, tidak apa-apa.","Masih ada 2027 untuk mencobanya lagi."],
+          ["Semoga rezekimu lancar dan badanmu sehat.","Tidurnya juga semoga cukup."],
+          ["Aku bersyukur kita sampai di sini.","Selamat Tahun Baru, ya."]
+        ]}},
     en:{
       tree:"Tap the tree to write a Christmas greeting.",
       gifts:"There are five gifts under the tree. Tap one to open it.",
@@ -54,7 +65,18 @@
         ["I'm grateful you were patient with me.","I hope that patience finds its way back to you."],
         ["Thankfully, we made it to the end of the year.","I hope we still say hello in the next one."],
         ["I'm grateful that you are here.","That is all this gift holds."]
-      ]}
+      ],
+      baru:{
+        tree:"Tap the tree to write a New Year greeting.",treeLabel:"Write a New Year greeting",
+        gifts:"The gifts have been refilled for 2027. Tap one to open it.",
+        title:"A New Year greeting for everyone",
+        notes:[
+          ["I hope 2027 is kind to you!","If it isn't being kind, let me know."],
+          ["I hope our conversations carry on in 2027.","The silly ones are still welcome."],
+          ["If some plans didn't work out, that's all right.","There is all of 2027 to try them again."],
+          ["I wish you good health and good fortune.","And enough sleep, too."],
+          ["I'm grateful we made it here.","Happy New Year."]
+        ]}}
   };
 
   /* Stiker di dalam kado, urut dari kado paling kiri */
@@ -170,7 +192,7 @@
   document.querySelector(".msg").after(sec);
 
   var $=function(i){return document.getElementById(i)},gifts=[].slice.call(sec.querySelectorAll(".gift")),shown=-1,isiKado="";
-  function L(){return T[document.documentElement.lang==="en"?"en":"id"]}
+  function L(){var t=T[document.documentElement.lang==="en"?"en":"id"];return /^(eve|new)$/.test(document.body.dataset.scene)?Object.assign({},t,t.baru):t}
   /* Isi kado: satu stiker dan dua gelembung chat. Hanya digambar ulang kalau kado atau bahasanya berganti */
   function tampilKado(t){
     if(shown<0)return;
@@ -285,6 +307,8 @@
     };
     susun();muat();requestAnimationFrame(jalan);
   }
-  new MutationObserver(words).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  var amati=new MutationObserver(words);
+  amati.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  amati.observe(document.body,{attributes:true,attributeFilter:["data-scene"]});
   words();
 })();

@@ -27,6 +27,9 @@
 html{overflow-x:clip;-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;overflow-x:clip;background:var(--green);color:var(--paper);font:400 1.25rem/1.45 "Grenze",Georgia,serif;transition:background-color .9s}
 body[data-scene="day"]{background:var(--red)}
+:root{--navy:#17254f;--navy-2:#223569;--navy-3:#30498a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#101a3a;--navy-2:#1a2850;--navy-3:#273c73}}
+body[data-scene="eve"],body[data-scene="new"]{background:var(--navy)}
 header{position:relative;z-index:1;padding:12px var(--gutter) 0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .top p{margin:0}
@@ -136,6 +139,51 @@ h1 span{display:block}
   </div>
 </section>
 
+<style>
+#sky{position:relative;z-index:0;isolation:isolate;padding-top:clamp(24px,5vh,48px)}
+.api{--base:66px;--step:29px;--besar:128px;--api-2:#f0705f;--api-3:#7cc7b4;display:grid;grid-template-columns:repeat(14,1fr);padding:0 var(--gutter);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.k{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:calc(var(--base) + 5*var(--step) + 92px);border-bottom:8px solid var(--red);touch-action:pan-y}
+.k::after{content:"";width:clamp(18px,42%,34px);height:12px;background:var(--red)}
+.t{width:4px;height:calc(var(--base) + var(--p)*var(--step));background:var(--navy-3);transform-origin:50% 100%;transition:background-color .3s}
+.l{position:relative;width:20px;height:40px;margin-bottom:-8px}
+.roket{display:block;width:100%;height:100%;transition:transform .2s}
+.k:not(.on):hover .roket{transform:translateY(-6px)}
+.m,.l i{position:absolute;left:50%;top:50%;width:var(--besar);height:var(--besar);margin:calc(var(--besar)/-2) 0 0 calc(var(--besar)/-2);transform:scale(0);pointer-events:none}
+.m{fill:var(--w);overflow:visible}
+.l i{z-index:-1;border-radius:50%;background:var(--navy-2);transition:transform .7s cubic-bezier(.2,.8,.3,1)}
+.on .m{transform:none;animation:kelip 2.4s calc(var(--p)*-.43s) ease-in-out infinite}
+.on .l i{transform:scale(1.35)}
+.on .roket{visibility:hidden}
+.on .t{background:linear-gradient(var(--w),var(--navy-2))}
+@keyframes kelip{0%,100%{transform:none}50%{transform:scale(.9) rotate(5deg)}}
+@media (max-width:760px){
+  .api{--base:36px;--step:17px;--besar:78px;grid-template-columns:repeat(24,1fr);row-gap:22px}
+  .k{grid-column:span 3;height:calc(var(--base) + 5*var(--step) + 66px)}
+  .k:nth-child(-n+8){height:calc(var(--base) + 3*var(--step) + 66px)}
+  .k:nth-child(n+9){grid-column:span 4}
+  .l{width:16px;height:32px}
+}
+</style>
+<section id="sky" hidden>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="rk" viewBox="0 0 20 40"><path fill="var(--w)" d="M10 0 18 13H2Z"/><path fill="var(--paper)" d="M4 13h12v19H4z"/><path fill="var(--red)" d="M4 18h12v5H4z"/><path fill="#0a1d18" fill-opacity=".18" d="M11 13h5v19h-5z"/></symbol><symbol id="k1" viewBox="-50 -50 100 100" overflow="visible"><path d="M10.0 0.0L43.4 -2.6A2.6 2.6 0 0 1 43.4 2.6ZM8.7 5.0L38.9 19.4A2.6 2.6 0 0 1 36.3 24.0ZM5.0 8.7L24.0 36.3A2.6 2.6 0 0 1 19.4 38.9ZM0.0 10.0L2.6 43.4A2.6 2.6 0 0 1 -2.6 43.4ZM-5.0 8.7L-19.4 38.9A2.6 2.6 0 0 1 -24.0 36.3ZM-8.7 5.0L-36.3 24.0A2.6 2.6 0 0 1 -38.9 19.4ZM-10.0 0.0L-43.4 2.6A2.6 2.6 0 0 1 -43.4 -2.6ZM-8.7 -5.0L-38.9 -19.4A2.6 2.6 0 0 1 -36.3 -24.0ZM-5.0 -8.7L-24.0 -36.3A2.6 2.6 0 0 1 -19.4 -38.9ZM-0.0 -10.0L-2.6 -43.4A2.6 2.6 0 0 1 2.6 -43.4ZM5.0 -8.7L19.4 -38.9A2.6 2.6 0 0 1 24.0 -36.3ZM8.7 -5.0L36.3 -24.0A2.6 2.6 0 0 1 38.9 -19.4Z"/><g fill="var(--paper)"><circle cx="32.8" cy="8.8" r="2.4"/><circle cx="24.0" cy="24.0" r="2.4"/><circle cx="8.8" cy="32.8" r="2.4"/><circle cx="-8.8" cy="32.8" r="2.4"/><circle cx="-24.0" cy="24.0" r="2.4"/><circle cx="-32.8" cy="8.8" r="2.4"/><circle cx="-32.8" cy="-8.8" r="2.4"/><circle cx="-24.0" cy="-24.0" r="2.4"/><circle cx="-8.8" cy="-32.8" r="2.4"/><circle cx="8.8" cy="-32.8" r="2.4"/><circle cx="24.0" cy="-24.0" r="2.4"/><circle cx="32.8" cy="-8.8" r="2.4"/></g><circle r="5" fill="var(--paper)"/></symbol><symbol id="k2" viewBox="-50 -50 100 100" overflow="visible"><circle cx="45.0" cy="0.0" r="3.4"/><circle cx="40.5" cy="19.5" r="3.4"/><circle cx="28.1" cy="35.2" r="3.4"/><circle cx="10.0" cy="43.9" r="3.4"/><circle cx="-10.0" cy="43.9" r="3.4"/><circle cx="-28.1" cy="35.2" r="3.4"/><circle cx="-40.5" cy="19.5" r="3.4"/><circle cx="-45.0" cy="0.0" r="3.4"/><circle cx="-40.5" cy="-19.5" r="3.4"/><circle cx="-28.1" cy="-35.2" r="3.4"/><circle cx="-10.0" cy="-43.9" r="3.4"/><circle cx="10.0" cy="-43.9" r="3.4"/><circle cx="28.1" cy="-35.2" r="3.4"/><circle cx="40.5" cy="-19.5" r="3.4"/><g fill="var(--paper)"><circle cx="31.0" cy="0.0" r="3"/><circle cx="25.1" cy="18.2" r="3"/><circle cx="9.6" cy="29.5" r="3"/><circle cx="-9.6" cy="29.5" r="3"/><circle cx="-25.1" cy="18.2" r="3"/><circle cx="-31.0" cy="0.0" r="3"/><circle cx="-25.1" cy="-18.2" r="3"/><circle cx="-9.6" cy="-29.5" r="3"/><circle cx="9.6" cy="-29.5" r="3"/><circle cx="25.1" cy="-18.2" r="3"/></g><circle cx="17.0" cy="0.0" r="3.2"/><circle cx="8.5" cy="14.7" r="3.2"/><circle cx="-8.5" cy="14.7" r="3.2"/><circle cx="-17.0" cy="0.0" r="3.2"/><circle cx="-8.5" cy="-14.7" r="3.2"/><circle cx="8.5" cy="-14.7" r="3.2"/><circle r="4" fill="var(--paper)"/></symbol><symbol id="k3" viewBox="-50 -50 100 100" overflow="visible"><path d="M8.0 0.0L44.0 -4.0A4 4 0 0 1 44.0 4.0ZM5.7 5.7L33.9 28.3A4 4 0 0 1 28.3 33.9ZM0.0 8.0L4.0 44.0A4 4 0 0 1 -4.0 44.0ZM-5.7 5.7L-28.3 33.9A4 4 0 0 1 -33.9 28.3ZM-8.0 0.0L-44.0 4.0A4 4 0 0 1 -44.0 -4.0ZM-5.7 -5.7L-33.9 -28.3A4 4 0 0 1 -28.3 -33.9ZM-0.0 -8.0L-4.0 -44.0A4 4 0 0 1 4.0 -44.0ZM5.7 -5.7L28.3 -33.9A4 4 0 0 1 33.9 -28.3Z"/><path fill="var(--paper)" d="M7.4 3.1L30.0 9.6A2.6 2.6 0 0 1 28.0 14.4ZM3.1 7.4L14.4 28.0A2.6 2.6 0 0 1 9.6 30.0ZM-3.1 7.4L-9.6 30.0A2.6 2.6 0 0 1 -14.4 28.0ZM-7.4 3.1L-28.0 14.4A2.6 2.6 0 0 1 -30.0 9.6ZM-7.4 -3.1L-30.0 -9.6A2.6 2.6 0 0 1 -28.0 -14.4ZM-3.1 -7.4L-14.4 -28.0A2.6 2.6 0 0 1 -9.6 -30.0ZM3.1 -7.4L9.6 -30.0A2.6 2.6 0 0 1 14.4 -28.0ZM7.4 -3.1L28.0 -14.4A2.6 2.6 0 0 1 30.0 -9.6Z"/></symbol></svg>
+  <div class="api" id="api">
+    <button type="button" class="k" style="--p:0;--w:var(--yellow)" aria-label="Kembang api 1"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k1"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:1;--w:var(--api-2)" aria-label="Kembang api 2"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k3"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:1;--w:var(--api-3)" aria-label="Kembang api 3"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k2"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:1;--w:var(--yellow)" aria-label="Kembang api 4"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k1"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:3;--w:var(--api-2)" aria-label="Kembang api 5"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k3"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:2;--w:var(--api-3)" aria-label="Kembang api 6"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k2"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:1;--w:var(--yellow)" aria-label="Kembang api 7"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k1"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:2;--w:var(--api-2)" aria-label="Kembang api 8"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k3"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:3;--w:var(--api-3)" aria-label="Kembang api 9"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k2"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:1;--w:var(--yellow)" aria-label="Kembang api 10"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k1"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:1;--w:var(--api-2)" aria-label="Kembang api 11"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k3"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:3;--w:var(--api-3)" aria-label="Kembang api 12"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k2"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:4;--w:var(--yellow)" aria-label="Kembang api 13"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k1"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+    <button type="button" class="k" style="--p:5;--w:var(--api-2)" aria-label="Kembang api 14"><span class="l"><i></i><svg class="m" viewBox="0 0 100 100" aria-hidden="true"><use href="#k3"/></svg><svg class="roket" viewBox="0 0 20 40" aria-hidden="true"><use href="#rk"/></svg></span><span class="t"></span></button>
+  </div>
+</section>
+
 <section class="row">
   <p id="hint" aria-live="polite">Nyalakan lilinnya dari kiri ke kanan. Tiap lilin punya satu nada.</p>
   <button type="button" id="play">Mainkan lagunya</button>
@@ -164,7 +212,7 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
 (function(){
   var T={
     id:{
-      doc:{night:"Selamat Malam Natal",day:"Selamat Natal"},play:"Mainkan lagunya",stop:"Hentikan",
+      doc:{night:"Selamat Malam Natal",day:"Selamat Natal",eve:"Malam Tahun Baru","new":"Selamat Tahun Baru 2027"},play:"Mainkan lagunya",stop:"Hentikan",
       night:{date:"Kamis, 24 Desember 2026",title:["Selamat","Malam Natal"],item:"Lilin",on:"menyala",off:"belum menyala",
         hint:"Nyalakan lilinnya dari kiri ke kanan. Tiap lilin punya satu nada.",
         left:function(n){return n===1?"Tinggal satu lilin lagi.":"Tinggal "+n+" lilin lagi."},
@@ -178,13 +226,24 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
         done:"Itu baris pertama Hai Dunia, Gembiralah. Nadanya turun satu tangga nada penuh.",
         reset:"Ulangi dari awal",
         msg:"Pagi ini loncengnya dibunyikan. Semoga hari ini kamu bertemu orang yang kamu rindukan, duduk di meja makan yang ramai, dan tidak perlu terburu-buru ke mana pun. Terima kasih sudah menemani tahun ini.",
-        peek:"Kembali ke malam Natal"},
+        peek:"Kembali ke malam Natal",peekNew:"Kembali ke Tahun Baru"},
+      eve:{date:"Kamis, 31 Desember 2026",title:["Malam","Tahun Baru"],item:"Kembang api",on:"sudah meletus",off:"belum diluncurkan",
+        hint:"Luncurkan kembang apinya dari kiri ke kanan. Tiap kembang api punya satu nada.",
+        left:function(n){return n===1?"Tinggal satu kembang api lagi.":"Tinggal "+n+" kembang api lagi."},
+        done:"Itu baris pertama Auld Lang Syne, lagu yang biasa dinyanyikan saat pergantian tahun. Makin tinggi letusannya, makin tinggi nadanya.",
+        reset:"Ulangi dari awal",
+        msg:"Malam ini tahun 2026 ditutup. Terima kasih sudah menjadi bagian darinya. Semoga yang berat bisa kamu letakkan sebentar, dan yang baik ikut kamu bawa ke tahun berikutnya.",
+        peek:"Lihat halaman Natal"},
+      "new":{date:"Jumat, 1 Januari 2027",title:["Selamat","Tahun Baru"],
+        msg:"Tahun 2027 sudah dimulai. Semoga langkahmu ringan, kabar baik datang tepat waktu, dan orang-orang yang kamu sayangi tetap sehat dan dekat."},
+      soonNew:function(h,m){return "Tahun 2027 tiba dalam "+(h?h+" jam ":"")+m+" menit."},
+      old:"Halaman Natal kemarin masih bisa dibuka.",back:"Ini halaman untuk 25 Desember.",
       soon:function(h,m){return "Halaman ini berganti menjadi ucapan Natal dalam "+(h?h+" jam ":"")+m+" menit."},
       early:"Ini halaman untuk 25 Desember. Malam ini masih malam Natal.",
       past:"Lilin malam Natal masih bisa dinyalakan."
     },
     en:{
-      doc:{night:"Happy Christmas Eve",day:"Merry Christmas"},play:"Play the tune",stop:"Stop",
+      doc:{night:"Happy Christmas Eve",day:"Merry Christmas",eve:"New Year\u2019s Eve","new":"Happy New Year 2027"},play:"Play the tune",stop:"Stop",
       night:{date:"Thursday, 24 December 2026",title:["Happy","Christmas Eve"],item:"Candle",on:"lit",off:"not lit",
         hint:"Light the candles from left to right. Each one holds a note.",
         left:function(n){return n===1?"One candle to go.":n+" candles to go."},
@@ -198,18 +257,35 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
         done:"That is the first line of Joy to the World. It walks down one whole scale.",
         reset:"Start again",
         msg:"This morning the bells are ringing. I hope today brings you someone you have missed, a crowded table, and nowhere you need to rush to. Thank you for being part of this year.",
-        peek:"Back to Christmas Eve"},
+        peek:"Back to Christmas Eve",peekNew:"Back to New Year"},
+      eve:{date:"Thursday, 31 December 2026",title:["New Year\u2019s","Eve"],item:"Firework",on:"launched",off:"not launched yet",
+        hint:"Launch the fireworks from left to right. Each one holds a note.",
+        left:function(n){return n===1?"One firework to go.":n+" fireworks to go."},
+        done:"That is the first line of Auld Lang Syne, the song people sing as the year turns. The higher the burst, the higher the note.",
+        reset:"Start again",
+        msg:"Tonight 2026 comes to a close. Thank you for being part of it. I hope you can set the heavy things down for a while, and carry the good ones into the next year.",
+        peek:"See the Christmas page"},
+      "new":{date:"Friday, 1 January 2027",title:["Happy","New Year"],
+        msg:"2027 has begun. I hope your steps feel light, good news arrives on time, and the people you love stay well and close."},
+      soonNew:function(h,m){return "2027 arrives in "+(h?h+" h ":"")+m+" min."},
+      old:"The Christmas page can still be opened.",back:"This is the page for 25 December.",
       soon:function(h,m){return "This page turns to Christmas in "+(h?h+" h ":"")+m+" min."},
       early:"This is the page for 25 December. Tonight is still Christmas Eve.",
       past:"The Christmas Eve candles can still be lit."
     }
   };
+  /* 1 Januari memakai kembang api yang sama dengan 31 Desember, hanya tanggal, judul, dan ucapannya yang berbeda */
+  ["id","en"].forEach(function(l){T[l]["new"]=Object.assign({},T[l].eve,T[l]["new"])});
   var $=function(i){return document.getElementById(i)};
   var S={
     night:{el:$("night"),box:$("candles"),notes:[67,69,67,64,67,69,67,64,74,74,71,72,72,67],len:[1.5,.5,1,3,1.5,.5,1,3,2,1,3,2,1,3],unit:360},
-    day:{el:$("day"),box:$("bells"),notes:[84,83,81,79,77,76,74,72],len:[1,.75,.25,1.5,.5,1,1,2],unit:640}
+    day:{el:$("day"),box:$("bells"),notes:[84,83,81,79,77,76,74,72],len:[1,.75,.25,1.5,.5,1,1,2],unit:640},
+    eve:{el:$("sky"),box:$("api"),notes:[60,65,65,65,69,67,65,67,69,65,65,69,72,74],len:[1,1.5,.5,1,1,1.5,.5,1,1,1.5,.5,1,1,3],unit:520}
   };
-  var CHRISTMAS=new Date(2026,11,25).getTime();
+  S["new"]=S.eve;
+  var CHRISTMAS=new Date(2026,11,25).getTime(),EVE=new Date(2026,11,31).getTime(),NEWYEAR=new Date(2027,0,1).getTime();
+  /* Untuk melihat lebih awal: tambahkan ?lihat=eve atau ?lihat=new di belakang alamatnya */
+  var lihat=(/[?&]lihat=(night|day|eve|new)\b/.exec(location.search)||[])[1];
   var lang="id",forced=null,shown="night",timers=[],playing=false;
   try{if(localStorage.getItem("natal-lang")==="en")lang="en"}catch(e){}
   var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -230,8 +306,11 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
     if(ac.state!=="running")ac.resume();
     return ac;
   }
-  var PART={night:[[1,.5,1.9],[2,.16,1.1],[3,.05,.6]],day:[[.5,.16,2.6],[1,.34,2.2],[1.2,.09,1.2],[2,.2,1.3],[2.76,.08,.7],[4.1,.05,.4]]};
+  var PART={night:[[1,.5,1.9],[2,.16,1.1],[3,.05,.6]],day:[[.5,.16,2.6],[1,.34,2.2],[1.2,.09,1.2],[2,.2,1.3],[2.76,.08,.7],[4.1,.05,.4]],eve:[[1,.46,1.7],[2,.2,1.1],[4,.07,.5]]};
+  PART["new"]=PART.eve;
+  var senyap=false;
   function tone(kind,midi){
+    if(senyap&&!(ac&&ac.state==="running"))return;
     if(!audio())return;
     var t=ac.currentTime+.01,f=440*Math.pow(2,(midi-69)/12);
     PART[kind].forEach(function(p){
@@ -242,6 +321,12 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
       g.gain.exponentialRampToValueAtTime(.0001,t+p[2]);
       o.connect(g);g.connect(out);g.connect(out.wet);o.start(t);o.stop(t+p[2]+.05);
     });
+    if(PART[kind]===PART.eve){
+      var b=ac.createBufferSource(),q=ac.createBiquadFilter(),v=ac.createGain();
+      b.buffer=out.wet.buffer;q.type="lowpass";q.frequency.value=420;
+      v.gain.setValueAtTime(.3,t);v.gain.exponentialRampToValueAtTime(.0001,t+.5);
+      b.connect(q);q.connect(v);v.connect(out);b.start(t);b.stop(t+.55);
+    }
   }
 
   function items(k){return [].slice.call(S[k].box.children)}
@@ -249,6 +334,10 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
   function move(k,el){
     if(calm||!el.animate)return;
     if(k==="day")el.querySelector(".s").animate([0,13,-10,7,-4,2,0].map(function(a){return{transform:"rotate("+a+"deg)"}}),{duration:1700,easing:"ease-in-out"});
+    else if(S[k]===S.eve){
+      el.querySelector(".t").animate([{transform:"scaleY(0)"},{transform:"none"}],{duration:170,easing:"ease-out"});
+      el.querySelector(".m").animate([{transform:"scale(0)",opacity:1},{transform:"scale(1.3) rotate(12deg)",offset:.45},{transform:"none"}],{duration:760,delay:90,fill:"backwards",easing:"cubic-bezier(.2,.8,.3,1)"});
+    }
     else el.querySelector("svg").animate([{transform:"scale(1)"},{transform:"scale(1.15,1.55)"},{transform:"scale(1)"}],{duration:420,easing:"ease-out"});
   }
   function hit(k,i){
@@ -282,14 +371,26 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
     var t=T[lang][shown],n=count(shown),all=S[shown].notes.length,start=shown==="night"?1:0;
     $("hint").textContent=n>=all?t.done:n<=start?t.hint:t.left(all-n);
   }
-  function auto(){return Date.now()<CHRISTMAS?"night":"day"}
+  function auto(){var n=Date.now();return lihat||(n<CHRISTMAS?"night":n<EVE?"day":n<NEWYEAR?"eve":"new")}
+  function baru(){var a=auto();return a==="eve"||a==="new"}
   function clock(){
     var want=forced||auto();
-    if(want!==shown){halt();draw();return}
-    var L=T[lang],real=auto(),w;
-    if(real==="day")w=L.past;
+    if(want!==shown){
+      var tepat=shown==="eve"&&want==="new";
+      halt();draw();
+      /* Tepat tengah malam semua kembang api meluncur sendiri */
+      if(tepat){items("new").forEach(function(e){e.classList.remove("on")});senyap=true;play();senyap=false}
+      return;
+    }
+    var L=T[lang],real=auto(),w,m;
+    if(real==="eve"||real==="new"){
+      if(shown==="day")w=L.back;
+      else if(real==="new")w=L.old;
+      else{m=Math.max(1,Math.ceil((NEWYEAR-Date.now())/6e4));w=L.soonNew(Math.floor(m/60),m%60)}
+    }
+    else if(real==="day")w=L.past;
     else if(shown==="day")w=L.early;
-    else{var m=Math.ceil((CHRISTMAS-Date.now())/6e4);w=L.soon(Math.floor(m/60),m%60)}
+    else{m=Math.ceil((CHRISTMAS-Date.now())/6e4);w=L.soon(Math.floor(m/60),m%60)}
     if($("when").textContent!==w)$("when").textContent=w;
     $("when").hidden=real==="day"&&shown==="night";$("peek").hidden=real==="night";
   }
@@ -297,35 +398,35 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
     shown=forced||auto();
     var L=T[lang],t=L[shown];
     document.documentElement.lang=lang;document.title=L.doc[shown];document.body.dataset.scene=shown;
-    S.night.el.hidden=shown!=="night";S.day.el.hidden=shown!=="day";
+    ["night","day","eve"].forEach(function(k){S[k].el.hidden=S[k].el!==S[shown].el});
     $("date").textContent=t.date;
     [].forEach.call($("title").querySelectorAll("span"),function(s,i){s.textContent=t.title[i]});
-    $("msg").textContent=t.msg;$("reset").textContent=t.reset;$("peek").textContent=t.peek;
+    $("msg").textContent=t.msg;$("reset").textContent=t.reset;$("peek").textContent=shown==="day"&&baru()?t.peekNew:t.peek;
     $("play").textContent=playing?L.stop:L.play;
     [].forEach.call(document.querySelectorAll("[data-lang]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.lang===lang))});
-    label("night");label("day");say();clock();
+    label("night");label("day");label(shown);say();clock();
   }
 
   /* Ketuk, geser, atau pakai papan ketik */
-  ["night","day"].forEach(function(k){
+  ["night","day","eve"].forEach(function(k){
     var box=S[k].box,down=null,last=null;
     function under(e){var x=document.elementFromPoint(e.clientX,e.clientY);x=x&&x.closest("button");return x&&x.parentNode===box?x:null}
     box.addEventListener("pointerdown",function(e){
       if(e.button)return;
       down={x:e.clientX,el:under(e)};last=null;
-      if(e.pointerType==="mouse"&&down.el){last=down.el;strike(k,last)}
+      if(e.pointerType==="mouse"&&down.el){last=down.el;strike(shown,last)}
     });
     box.addEventListener("pointermove",function(e){
       if(!down||(!last&&Math.abs(e.clientX-down.x)<10))return;
-      if(!last&&down.el){last=down.el;strike(k,last)}
+      if(!last&&down.el){last=down.el;strike(shown,last)}
       var x=under(e);
-      if(x&&x!==last){last=x;strike(k,x)}
+      if(x&&x!==last){last=x;strike(shown,x)}
     });
     function up(){down=null;setTimeout(function(){last=null},0)}
     window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);
     box.addEventListener("click",function(e){
       var x=e.target.closest("button");
-      if(x&&x!==last)strike(k,x);
+      if(x&&x!==last)strike(shown,x);
       last=null;
     });
   });
@@ -337,7 +438,7 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
   };
   $("peek").onclick=function(){
     halt();
-    var next=shown==="night"?"day":"night";
+    var next=baru()?(shown==="day"?auto():"day"):shown==="night"?"day":"night";
     forced=next===auto()?null:next;
     draw();window.scrollTo({top:0,behavior:calm?"auto":"smooth"});
   };
