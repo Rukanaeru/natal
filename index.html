@@ -236,7 +236,7 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
         peek:"Lihat halaman Natal"},
       "new":{date:"Jumat, 1 Januari 2027",title:["Selamat","Tahun Baru"],
         msg:"Tahun 2027 sudah dimulai. Semoga langkahmu ringan, kabar baik datang tepat waktu, dan orang-orang yang kamu sayangi tetap sehat dan dekat."},
-      soonNew:function(h,m){return "Tahun 2027 tiba dalam "+(h?h+" jam ":"")+m+" menit."},
+      soonNew:function(h,m){return "Tahun 2027 tiba dalam "+(h?h+" jam ":"")+m+" menit (WIB)."},lastNew:function(d){return "Tahun 2027 tiba dalam "+d+" detik."},
       old:"Halaman Natal kemarin masih bisa dibuka.",back:"Ini halaman untuk 25 Desember.",
       soon:function(h,m){return "Halaman ini berganti menjadi ucapan Natal dalam "+(h?h+" jam ":"")+m+" menit."},
       early:"Ini halaman untuk 25 Desember. Malam ini masih malam Natal.",
@@ -267,7 +267,7 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
         peek:"See the Christmas page"},
       "new":{date:"Friday, 1 January 2027",title:["Happy","New Year"],
         msg:"2027 has begun. I hope your steps feel light, good news arrives on time, and the people you love stay well and close."},
-      soonNew:function(h,m){return "2027 arrives in "+(h?h+" h ":"")+m+" min."},
+      soonNew:function(h,m){return "2027 arrives in "+(h?h+" h ":"")+m+" min (Jakarta time)."},lastNew:function(d){return "2027 arrives in "+d+" seconds."},
       old:"The Christmas page can still be opened.",back:"This is the page for 25 December.",
       soon:function(h,m){return "This page turns to Christmas in "+(h?h+" h ":"")+m+" min."},
       early:"This is the page for 25 December. Tonight is still Christmas Eve.",
@@ -283,9 +283,11 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
     eve:{el:$("sky"),box:$("api"),notes:[60,65,65,65,69,67,65,67,69,65,65,69,72,74],len:[1,1.5,.5,1,1,1.5,.5,1,1,1.5,.5,1,1,3],unit:520}
   };
   S["new"]=S.eve;
-  var CHRISTMAS=new Date(2026,11,25).getTime(),EVE=new Date(2026,11,31).getTime(),NEWYEAR=new Date(2027,0,1).getTime();
-  /* Untuk melihat lebih awal: tambahkan ?lihat=eve atau ?lihat=new di belakang alamatnya */
+  var CHRISTMAS=new Date(2026,11,25).getTime(),EVE=Date.UTC(2026,11,30,17),NEWYEAR=Date.UTC(2026,11,31,17); /* Tahun Baru dihitung menurut WIB */
+  /* Untuk melihat lebih awal: tambahkan ?lihat=eve, ?lihat=new, atau ?lihat=detik (sepuluh detik sebelum pergantian tahun) */
   var lihat=(/[?&]lihat=(night|day|eve|new)\b/.exec(location.search)||[])[1];
+  var selisih=/[?&]lihat=detik\b/.test(location.search)?NEWYEAR-12000-Date.now():0;
+  function kini(){return Date.now()+selisih}
   var lang="id",forced=null,shown="night",timers=[],playing=false;
   try{if(localStorage.getItem("natal-lang")==="en")lang="en"}catch(e){}
   var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -308,6 +310,7 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
   }
   var PART={night:[[1,.5,1.9],[2,.16,1.1],[3,.05,.6]],day:[[.5,.16,2.6],[1,.34,2.2],[1.2,.09,1.2],[2,.2,1.3],[2.76,.08,.7],[4.1,.05,.4]],eve:[[1,.46,1.7],[2,.2,1.1],[4,.07,.5]]};
   PART["new"]=PART.eve;
+  PART.jam=[[.5,.34,3.6],[1,.42,3],[1.19,.1,2],[1.5,.12,2],[2,.2,1.5],[2.74,.07,.9]];
   var senyap=false;
   function tone(kind,midi){
     if(senyap&&!(ac&&ac.state==="running"))return;
@@ -328,6 +331,22 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
       b.connect(q);q.connect(v);v.connect(out);b.start(t);b.stop(t+.55);
     }
   }
+
+  /* Dipakai menara jam di berkas satunya. "sendiri" berarti tidak dipicu ketukan, jadi hanya berbunyi kalau suara sudah aktif */
+  function terompet(){
+    if(!audio())return;
+    [[0,349],[.2,349],[.4,440]].forEach(function(n){
+      var t=ac.currentTime+.02+n[0],o=ac.createOscillator(),q=ac.createBiquadFilter(),g=ac.createGain(),l=n[0]<.4?.15:.6;
+      o.type="sawtooth";o.frequency.setValueAtTime(n[1]*.94,t);o.frequency.linearRampToValueAtTime(n[1],t+.05);
+      q.type="lowpass";q.frequency.value=1700;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.03);g.gain.setValueAtTime(.13,t+l*.7);g.gain.linearRampToValueAtTime(0,t+l);
+      o.connect(q);q.connect(g);g.connect(out);g.connect(out.wet);o.start(t);o.stop(t+l+.02);
+    });
+  }
+  window.NATAL={kini:kini,tahun:NEWYEAR,periksa:function(){clock()},bunyi:function(apa,sendiri){
+    if(sendiri&&!(ac&&ac.state==="running"))return;
+    if(apa==="terompet")terompet();else tone("jam",53);
+  }};
 
   function items(k){return [].slice.call(S[k].box.children)}
   function count(k){return items(k).filter(function(e){return e.classList.contains("on")}).length}
@@ -352,9 +371,9 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
     say();
     if(now===all.length&&before<now)timers.push(setTimeout(function(){play()},1300));
   }
-  function halt(){timers.forEach(clearTimeout);timers=[];playing=false;$("play").textContent=T[lang].play}
-  function play(){
-    halt();playing=true;$("play").textContent=T[lang].stop;
+  function halt(){timers.forEach(clearTimeout);timers=[];playing=false;senyap=false;$("play").textContent=T[lang].play}
+  function play(diam){
+    halt();senyap=diam===true;playing=true;$("play").textContent=T[lang].stop;
     var k=shown,at=0;
     S[k].notes.forEach(function(_,i){
       timers.push(setTimeout(function(){hit(k,i);say()},at));
@@ -371,7 +390,7 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
     var t=T[lang][shown],n=count(shown),all=S[shown].notes.length,start=shown==="night"?1:0;
     $("hint").textContent=n>=all?t.done:n<=start?t.hint:t.left(all-n);
   }
-  function auto(){var n=Date.now();return lihat||(n<CHRISTMAS?"night":n<EVE?"day":n<NEWYEAR?"eve":"new")}
+  function auto(){var n=kini();return lihat||(n<CHRISTMAS?"night":n<EVE?"day":n<NEWYEAR?"eve":"new")}
   function baru(){var a=auto();return a==="eve"||a==="new"}
   function clock(){
     var want=forced||auto();
@@ -379,14 +398,14 @@ footer.row{padding-top:clamp(48px,9vh,96px);padding-bottom:32px}
       var tepat=shown==="eve"&&want==="new";
       halt();draw();
       /* Tepat tengah malam semua kembang api meluncur sendiri */
-      if(tepat){items("new").forEach(function(e){e.classList.remove("on")});senyap=true;play();senyap=false}
+      if(tepat){items("new").forEach(function(e){e.classList.remove("on")});play(true);document.dispatchEvent(new Event("tahunbaru"))}
       return;
     }
     var L=T[lang],real=auto(),w,m;
     if(real==="eve"||real==="new"){
       if(shown==="day")w=L.back;
       else if(real==="new")w=L.old;
-      else{m=Math.max(1,Math.ceil((NEWYEAR-Date.now())/6e4));w=L.soonNew(Math.floor(m/60),m%60)}
+      else{var d=Math.max(0,Math.ceil((NEWYEAR-kini())/1000));m=Math.ceil(d/60);w=d<60?L.lastNew(d):L.soonNew(Math.floor(m/60),m%60)}
     }
     else if(real==="day")w=L.past;
     else if(shown==="day")w=L.early;

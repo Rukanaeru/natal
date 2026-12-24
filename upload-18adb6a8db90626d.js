@@ -38,7 +38,7 @@
         ["Aku bersyukur kamu ada.","Itu saja isi kado ini."]
       ],
       baru:{
-        tree:"Ketuk pohonnya untuk menulis ucapan Tahun Baru.",treeLabel:"Tulis ucapan Tahun Baru",
+        tree:"Ketuk menara jamnya untuk menulis ucapan Tahun Baru.",sent:"Ucapanmu sudah ikut bergulir, dan satu lampion baru tergantung di dekat menara.",none:"Belum ada ucapan. Ketuk menara jamnya dan jadilah yang pertama.",treeLabel:"Tulis ucapan Tahun Baru",
         gifts:"Kadonya sudah diisi ulang untuk 2027. Ketuk satu untuk membukanya.",
         title:"Ucapan Tahun Baru untuk semua",
         notes:[
@@ -67,7 +67,7 @@
         ["I'm grateful that you are here.","That is all this gift holds."]
       ],
       baru:{
-        tree:"Tap the tree to write a New Year greeting.",treeLabel:"Write a New Year greeting",
+        tree:"Tap the clock tower to write a New Year greeting.",sent:"Your greeting has joined the row, and a new lantern is hanging by the tower.",none:"No greetings yet. Tap the clock tower and write the first one.",treeLabel:"Write a New Year greeting",
         gifts:"The gifts have been refilled for 2027. Tap one to open it.",
         title:"A New Year greeting for everyone",
         notes:[
@@ -103,6 +103,21 @@
   '@keyframes ray{0%,100%{transform:scale(.62)}50%{transform:scale(1.12)}}'+
   '@keyframes glow{0%,100%{transform:scale(.92)}50%{transform:scale(1.08)}}'+
   'button.tree:hover .a{fill:var(--t2)}button.tree:hover .z{fill:var(--t1)}.a,.z{transition:fill .3s}'+
+  '.menara,body[data-scene="eve"] .cemara,body[data-scene="new"] .cemara{display:none!important}'+
+  'body[data-scene="eve"] .menara,body[data-scene="new"] .menara{display:block!important}'+
+  '.menara{--batu:var(--paper);--api-2:#f0705f;--api-3:#7cc7b4}'+
+  '.muka{fill:#17254f}.angka{fill:#5d6f9f}.jarum{stroke:var(--paper)}.jend{fill:#2b3d72}'+
+  '.muka,.angka,.jarum,.jend{transition:fill .35s,stroke .35s}'+
+  '.angka.nyala{fill:var(--yellow)}.jend.nyala{fill:var(--yellow)}'+
+  '.jarum,.detik{transform-origin:200px 204px;stroke-linecap:round}'+
+  '.detik{stroke:#f0705f;transition:transform .16s cubic-bezier(.4,1.9,.6,1)}'+
+  '.menara.putar .jarum{transition:transform .9s cubic-bezier(.3,.1,.2,1),stroke .35s}'+
+  '.emas .muka{fill:var(--yellow)}.emas .angka{fill:#b3211b}.emas .jarum{stroke:#17254f}.emas .detik{stroke:#b3211b}'+
+  '.sorot{opacity:0;transition:opacity 1.2s}.emas .sorot{opacity:1}.menara .star{fill:#5d6f9f;transition:fill .5s}.emas .star{fill:var(--yellow)}'+
+  '.genta{transform-origin:200px 92px}.papan{transform-box:fill-box;transform-origin:center}'+
+  '.tahun{font:600 45px "Grenze",Georgia,serif;fill:var(--paper);text-anchor:middle}'+
+  '.wib{font:400 19px "Grenze",Georgia,serif;fill:#17254f;text-anchor:middle;font-variant-numeric:tabular-nums}'+
+  '.trom{transform-box:fill-box;transform-origin:50% 100%}'+
   '.new{animation:hang .9s cubic-bezier(.3,1.5,.5,1)}@keyframes hang{from{transform:translateY(-60px);opacity:0}}'+
   '.gifts{display:flex;justify-content:center;align-items:flex-end;gap:clamp(5px,2%,14px);margin-top:-9%;border-bottom:8px solid var(--ledge);position:relative}'+
   '.gift{position:relative;flex:0 1 var(--w);min-width:48px;min-height:64px;display:flex;flex-direction:column;justify-content:flex-end}'+
@@ -172,7 +187,7 @@
   var SPOTS=[[190,280],[262,300],[126,296],[172,372],[238,384],[110,392],[300,398],[186,456],[246,456],[128,462],[196,206]];
   var COL={y:"var(--yellow)",r:"#c8322b",p:"var(--paper)"};
   function ball(b,c){return '<g'+(c?' class="'+c+'"':"")+'><path stroke="#0a1d18" stroke-width="2" d="M'+b[0]+" "+(b[1]-16)+'v8"/><circle cx="'+b[0]+'" cy="'+b[1]+'" r="10" fill="'+COL[b[2]]+'"/></g>'}
-  var art='<svg viewBox="0 0 400 530" aria-hidden="true">'+
+  var art='<svg class="cemara" viewBox="0 0 400 530" aria-hidden="true">'+
     '<g class="glow" fill="var(--yellow)"><circle cx="200" cy="62" r="150" fill-opacity=".1"/><circle cx="200" cy="62" r="92" fill-opacity=".16"/></g>'+
     '<g class="ray" fill="var(--yellow)">'+rays(0)+'</g><g class="ray two" fill="var(--yellow)">'+rays(30)+'</g>'+
     '<path fill="var(--brass)" d="M178 470h44v60h-44z"/><path fill="#0a1d18" fill-opacity=".25" d="M202 470h20v60h-20z"/>'+
@@ -180,13 +195,49 @@
     BALLS.map(function(b){return ball(b)}).join("")+'<g id="baru"></g>'+
     '<polygon class="star" fill="var(--yellow)" points="'+star(46,20)+'"/><polygon fill="var(--paper)" points="'+star(22,10)+'"/></svg>';
 
+  /* Menara jam untuk 31 Desember dan 1 Januari. Jarumnya selalu mengikuti WIB */
+  function lengkung(a,t){var u=1-t;return [u*u*a[0]+2*u*t*a[2]+t*t*a[4],u*u*a[1]+2*u*t*a[3]+t*t*a[5]]}
+  var TALI=[[118,276,66,352,20,306],[282,276,334,352,380,306],[126,146,74,232,20,190],[274,146,326,232,380,190]];
+  function lampion(q,w,c){
+    var x=q[0].toFixed(1),y=q[1];
+    return '<g'+(c?' class="'+c+'"':"")+'><path stroke="#0b1433" stroke-width="2" d="M'+x+" "+y.toFixed(1)+'v7"/><ellipse cx="'+x+'" cy="'+(y+18).toFixed(1)+'" rx="12" ry="11" fill="'+w+'"/><path fill="none" stroke="#0b1433" stroke-opacity=".28" stroke-width="2" d="M'+x+" "+(y+7).toFixed(1)+'v22"/><path fill="var(--brass)" d="M'+(q[0]-6).toFixed(1)+" "+(y+5).toFixed(1)+"h12v4h-12zM"+(q[0]-6).toFixed(1)+" "+(y+27).toFixed(1)+'h12v4h-12z"/></g>';
+  }
+  var LAMPU=["var(--api-2)","var(--yellow)","var(--api-3)"];
+  var GANTUNG=[[2,.5],[3,.5],[2,.22],[3,.22],[2,.78],[3,.78],[0,.52],[1,.52],[0,.9],[1,.9]];
+  function trompet(x,y,sudut,b,w1,w2){
+    var d="";
+    for(var i=1;i<6;i+=2){var f=i/6,g=(i+1)/6,a=3+21*f,c=3+21*g;d+="M"+-a+" "+-140*f+"L"+-c+" "+-140*g+"H"+c+"L"+a+" "+-140*f+"Z"}
+    var rumbai="";for(i=-22;i<=22;i+=6.3)rumbai+="M"+i.toFixed(1)+" -140l"+(i*.32).toFixed(1)+" -20";
+    return '<g transform="translate('+x+" "+y+") rotate("+sudut+") scale("+b+')"><g class="trom"><path stroke="var(--yellow)" stroke-width="4" stroke-linecap="round" d="'+rumbai+'"/><path fill="'+w1+'" d="M-3 0L-24 -140H24L3 0Z"/><path fill="'+w2+'" d="'+d+'"/><ellipse cy="-140" rx="24" ry="6" fill="#0b1433" fill-opacity=".55"/><path fill="var(--brass)" d="M-5 -6h10v16h-10z"/></g></g>';
+  }
+  var menara='<svg class="menara" viewBox="0 0 400 530" aria-hidden="true">'+
+    '<g class="sorot"><g fill="var(--yellow)"><circle cx="200" cy="204" r="205" fill-opacity=".1"/><circle cx="200" cy="204" r="135" fill-opacity=".16"/></g>'+
+    '<g transform="translate(80 -33) scale(.6)" fill="var(--yellow)"><g class="ray">'+rays(0)+'</g><g class="ray two">'+rays(30)+'</g></g></g>'+
+    '<path fill="var(--navy-3)" d="M17 184h6v346h-6zM377 184h6v346h-6z"/><circle cx="20" cy="182" r="7" fill="var(--yellow)"/><circle cx="380" cy="182" r="7" fill="var(--yellow)"/>'+
+    '<path fill="none" stroke="var(--navy-3)" stroke-width="3" d="'+TALI.map(function(a){return "M"+a[0]+" "+a[1]+"Q"+a.slice(2).join(" ")}).join("")+'"/>'+
+    [[0,.28],[1,.28],[0,.72],[1,.72]].map(function(g,i){return lampion(lengkung(TALI[g[0]],g[1]),LAMPU[i%3])}).join("")+'<g id="lampionBaru"></g>'+
+    trompet(92,512,-24,1,"var(--red)","var(--paper)")+trompet(308,512,24,1,"#2f7763","var(--yellow)")+
+    '<path fill="var(--red)" d="M200 12L252 82H148Z"/><path fill="#0b1433" fill-opacity=".22" d="M200 12L252 82H200Z"/>'+
+    '<path fill="var(--batu)" d="M158 82h84v48h-84z"/><path fill="#17254f" d="M172 130v-22a28 24 0 0 1 56 0v22z"/>'+
+    '<g class="genta"><path fill="var(--yellow)" d="M200 90c11 2 13 10 14 19 0 5 2 8 5 10h-38c3-2 5-5 5-10 1-9 3-17 14-19Z"/><circle cx="200" cy="122" r="4" fill="var(--paper)"/></g>'+
+    '<path fill="var(--red)" d="M144 128h112v11h-112z"/><path fill="var(--batu)" d="M126 139h148v131h-148zM142 280h116v226h-116z"/>'+
+    '<path fill="#0b1433" fill-opacity=".14" d="M250 139h24v131h-24zM238 280h20v226h-20z"/>'+
+    '<path fill="var(--red)" d="M116 268h168v13h-168z"/><path fill="var(--brass)" d="M128 500h144v30h-144z"/>'+
+    '<circle cx="200" cy="204" r="60" fill="var(--brass)"/><circle class="muka" cx="200" cy="204" r="54"/>'+
+    [1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){return '<rect class="angka" x="'+(i%3?198:197)+'" y="154" width="'+(i%3?4:6)+'" height="'+(i%3?8:12)+'" rx="2" transform="rotate('+i*30+' 200 204)"/>'}).join("")+
+    '<path class="jarum" id="jJam" stroke-width="7" d="M200 204V177"/><path class="jarum" id="jMenit" stroke-width="5" d="M200 204V164"/><path class="detik" id="jDetik" stroke-width="2.5" d="M200 214V160"/><circle cx="200" cy="204" r="5" fill="var(--red)"/>'+
+    '<g class="papan"><rect x="150" y="294" width="100" height="48" fill="var(--red)"/><text class="tahun" id="papanTahun" x="200" y="331">2026</text></g>'+
+    '<text class="wib" id="jamWib" x="200" y="365"></text>'+
+    [380,428].map(function(y){return [158,188,218].map(function(x){return '<path class="jend" d="M'+x+" "+(y+38)+"v-24a12 12 0 0 1 24 0v24z"+'"/>'}).join("")}).join("")+
+    '<g transform="translate(80 -33) scale(.6)"><polygon class="star" points="'+star(46,20)+'"/></g><g id="konfeti"></g></svg>';
+
   var BOW='<svg viewBox="0 0 38 20" aria-hidden="true"><path d="M19 20C6 20 0 12 4 5S17 6 19 20C21 6 30-2 34 5S32 20 19 20Z"/></svg>';
   var G=[["19%","62px","var(--g3)","var(--r2)"],["15%","92px","var(--g1)","var(--r1)"],["23%","50px","var(--g2)","var(--r2)"],["14%","76px","var(--g4)","var(--r4)"],["18%","58px","var(--g1)","var(--g2)"]];
 
   var sec=document.createElement("section");
   sec.id="pohon";
   sec.innerHTML='<div class="scene">'+
-    (DB?'<button type="button" class="tree" id="treeBtn" aria-expanded="false" aria-controls="tulis">'+art+'</button>':'<div class="tree">'+art+'</div>')+
+    (DB?'<button type="button" class="tree" id="treeBtn" aria-expanded="false" aria-controls="tulis">'+art+menara+'</button>':'<div class="tree">'+art+menara+'</div>')+
     '<div class="gifts">'+G.map(function(g){return '<button type="button" class="gift" style="--w:'+g[0]+";--h:"+g[1]+";--c:"+g[2]+";--r:"+g[3]+'"><span class="lid">'+BOW+'</span><span class="box"></span></button>'}).join("")+'</div></div>'+
     '<div class="say"><div id="kado" aria-live="polite"></div><p id="ajak"></p><p id="lima"></p></div>';
   document.querySelector(".msg").after(sec);
@@ -283,6 +334,7 @@
     setInterval(function(){if(!document.hidden)muat()},30000);
 
     $("treeBtn").onclick=function(){
+      if(tahunBaru()){NATAL.bunyi("jam");ayun()}
       $("tulis").hidden=false;$("treeBtn").setAttribute("aria-expanded","true");
       $("fUcapan").focus({preventScroll:true});
       $("tulis").scrollIntoView({block:"center",behavior:tenang?"auto":"smooth"});
@@ -299,7 +351,9 @@
       kirim({nama:n,ucapan:u}).then(function(){
         terkirim=true;$("fUcapan").value="";
         var s=SPOTS[count%SPOTS.length],svg=document.createElementNS("http://www.w3.org/2000/svg","g");
-        svg.innerHTML=ball([s[0],s[1],["y","p","r"][count%3]],"new");$("baru").appendChild(svg);count++;
+        svg.innerHTML=ball([s[0],s[1],["y","p","r"][count%3]],"new");$("baru").appendChild(svg);
+        var g=GANTUNG[count%GANTUNG.length],lam=document.createElementNS("http://www.w3.org/2000/svg","g");
+        lam.innerHTML=lampion(lengkung(TALI[g[0]],g[1]),LAMPU[(count+1)%3],"new");$("lampionBaru").appendChild(lam);count++;
         /* Ucapannya sendiri langsung masuk dari kanan, tidak menunggu putaran berikutnya */
         var tampil=function(b){x=tenang?0:lihat.clientWidth*.45;pakai(b)};
         return ambil().then(tampil,function(){tampil([{id:"sendiri"+count,nama:n,ucapan:u}].concat(isi))});
@@ -307,7 +361,71 @@
     };
     susun();muat();requestAnimationFrame(jalan);
   }
-  var amati=new MutationObserver(words);
+  /* Menara jam */
+  var diam=matchMedia("(prefers-reduced-motion:reduce)").matches,mn=sec.querySelector(".menara"),angka=[].slice.call(mn.querySelectorAll(".angka")),jend=[].slice.call(mn.querySelectorAll(".jend"));
+  /* Sudutnya dihitung terus naik sejak halaman dibuka, supaya jarum tidak berputar mundur saat lewat tengah malam */
+  var awal=Math.floor((NATAL.kini()+252e5)/864e5)*86400,sudut={jJam:0,jMenit:0,jDetik:0};
+  function putar(i,a){sudut[i]=a;$(i).style.transform="rotate("+a+"deg)"}
+  var pesta=false,tuntas=false,dilihat=false,tampak=false,tahan=false;
+  function tahunBaru(){return /^(eve|new)$/.test(document.body.dataset.scene)}
+  function dua(n){return (n<10?"0":"")+n}
+  function jarum(){
+    var d=Math.floor((NATAL.kini()+252e5)/1000),h=d%86400; /* +7 jam: WIB */
+    $("jamWib").textContent=dua(Math.floor(h/3600))+"."+dua(Math.floor(h/60)%60)+"."+dua(h%60)+" WIB";
+    if(!tahan){
+      var u=d-awal;putar("jJam",u/120);putar("jMenit",u/10);putar("jDetik",u*6);
+    }
+    var sisa=Math.ceil((NATAL.tahun-NATAL.kini())/1000);
+    if(!pesta)$("papanTahun").textContent=tuntas?"2027":document.body.dataset.scene==="eve"&&sisa>0&&sisa<=10?sisa:"2026";
+  }
+  function detak(){
+    if(tahunBaru()){NATAL.periksa();jarum()}
+    setTimeout(detak,1005-(NATAL.kini()%1000));
+  }
+  function ayun(){if(!diam)mn.querySelector(".genta").animate([0,24,-20,13,-7,0].map(function(a){return{transform:"rotate("+a+"deg)"}}),{duration:900,easing:"ease-in-out"})}
+  function emas(){mn.classList.add("emas");angka.concat(jend).forEach(function(e){e.classList.add("nyala")});tuntas=true;$("papanTahun").textContent="2027"}
+  function konfeti(){
+    var k=$("konfeti"),w=["var(--yellow)","var(--api-2)","var(--api-3)","var(--paper)"],h="";
+    for(var i=0;i<64;i++)h+='<rect x="197" y="96" width="'+(5+i%3*2)+'" height="'+(i%4?6:13)+'" fill="'+w[i%4]+'" style="transform-box:fill-box;transform-origin:center"/>';
+    k.innerHTML=h;
+    [].forEach.call(k.children,function(e,i){
+      var x=(Math.random()*2-1)*215,naik=-60-Math.random()*130,turun=300+Math.random()*130,p=(Math.random()*2-1)*900;
+      e.animate([{transform:"translate(0,0) scale(.3)",easing:"cubic-bezier(.1,.7,.4,1)"},{transform:"translate("+x*.75+"px,"+naik+"px) rotate("+p*.4+"deg)",offset:.24,easing:"cubic-bezier(.4,0,.8,.7)"},{transform:"translate("+x+"px,"+turun+"px) rotate("+p+"deg)",opacity:1,offset:.92},{transform:"translate("+x+"px,"+(turun+12)+"px) rotate("+p+"deg)",opacity:0}],{duration:3300+Math.random()*1900,delay:i%8*35,fill:"both"});
+    });
+    setTimeout(function(){k.textContent=""},5800);
+  }
+  /* Dua belas dentang, satu angka menyala tiap dentang, lalu papan tahunnya berbalik dan menaranya menyala emas */
+  function rayakan(){
+    if(pesta)return;
+    dilihat=tampak;
+    if(diam){emas();return}
+    pesta=tahan=true;tuntas=false;mn.classList.remove("emas");mn.classList.add("putar");
+    angka.concat(jend).forEach(function(e){e.classList.remove("nyala")});
+    $("papanTahun").textContent="2026";
+    ["jJam","jMenit","jDetik"].forEach(function(i){putar(i,Math.ceil(sudut[i]/360-.01)*360)});
+    for(var n=0;n<12;n++)(function(n){setTimeout(function(){
+      NATAL.bunyi("jam",true);ayun();angka[n].classList.add("nyala");if(n%2)jend[(n-1)/2].classList.add("nyala");
+    },n*520)})(n);
+    setTimeout(function(){
+      var b=mn.querySelector(".papan");
+      b.animate([{transform:"scaleY(1)"},{transform:"scaleY(0)"}],{duration:200,easing:"ease-in"}).onfinish=function(){
+        emas();b.animate([{transform:"scaleY(0)"},{transform:"scale(1.16)",offset:.6},{transform:"none"}],{duration:480,easing:"ease-out"});
+      };
+      konfeti();NATAL.bunyi("terompet",true);
+      [].forEach.call(mn.querySelectorAll(".trom"),function(e){e.animate([0,1,0,1,0,1,.7,0].map(function(a){return{transform:"scale("+(1+a*.1)+","+(1+a*.16)+")"}}),{duration:1050,delay:120})});
+    },12*520+150);
+    setTimeout(function(){pesta=tahan=false;jarum();setTimeout(function(){mn.classList.remove("putar")},950)},12*520+3600);
+  }
+  document.addEventListener("tahunbaru",rayakan);
+  if("IntersectionObserver" in window)new IntersectionObserver(function(e){
+    tampak=e[e.length-1].isIntersecting;
+    if(tampak&&!dilihat&&document.body.dataset.scene==="new")rayakan();
+  },{threshold:.55}).observe(mn);
+  else if(document.body.dataset.scene==="new")emas();
+  if(diam&&document.body.dataset.scene==="new")emas();
+  detak();
+
+  var amati=new MutationObserver(function(){words();if(tahunBaru())jarum()});
   amati.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   amati.observe(document.body,{attributes:true,attributeFilter:["data-scene"]});
   words();
